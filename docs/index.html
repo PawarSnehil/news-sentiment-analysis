@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090f19">
+  <meta name="description" content="Explore 752 archived business headlines, classify your own text locally and audit an explainable financial news model.">
+  <title>Tonewire · News sentiment</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="preload" href="fonts/space-grotesk.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="dashboard.css">
+  <script defer src="model.js"></script>
+  <script defer src="headlines.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="dashboard.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap mast">
+      <a href="#overview" class="brand"><img src="logo.svg" alt="" width="37" height="37">Tonewire</a>
+      <nav aria-label="Main">
+        <a href="#overview" aria-current="page"><i data-icon="grid"></i>Overview</a>
+        <a href="#lab"><i data-icon="pulse"></i>Headline lab</a>
+        <a href="#report"><i data-icon="chart"></i>Model report</a>
+      </nav>
+      <a href="https://github.com/PawarSnehil/news-sentiment-analysis" class="github"><i data-icon="git"></i>GitHub <i data-icon="arrow"></i></a>
+    </div>
+  </header>
+  <noscript>Enable JavaScript to run the sentiment model in your browser.</noscript>
+  <main class="wrap">
+    <section id="overview" aria-labelledby="pageTitle">
+      <div class="heading">
+        <div>
+          <h1 id="pageTitle">News sentiment</h1>
+          <p class="subtitle">Model predictions on the Wikinews business archive</p>
+        </div>
+        <div class="toolbar">
+          <label class="choice"><i data-icon="layers"></i><select id="topic" aria-label="Topic"><option value="all">All topics</option></select><i data-icon="down"></i></label>
+          <label class="choice"><i data-icon="calendar"></i><select id="year" aria-label="Archive period">
+            <option value="all">2008 – 2010</option><option>2008</option><option>2009</option><option>2010</option>
+          </select><i data-icon="down"></i></label>
+          <button class="primary" id="export" aria-label="Export CSV" title="Export the filtered headline list"><i data-icon="download"></i>Export CSV</button>
+        </div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="top-charts">
+        <section class="panel trend">
+          <div class="row">
+            <h2>Sentiment over time</h2>
+            <div class="switch" role="group" aria-label="Trend metric">
+              <button id="volume" aria-pressed="true">Volume</button>
+              <button id="net" aria-pressed="false">Net tone</button>
+            </div>
+          </div>
+          <div class="legend" id="legend"></div>
+          <div id="plot" class="plot"></div>
+          <div id="point" class="point" hidden></div>
+          <div class="chart-foot"><span id="instruction">Select a month to filter the headlines</span><button id="clearMonth" class="link" hidden>Clear month</button></div>
+        </section>
+        <section class="panel breakdown">
+          <div class="row"><h2>Sentiment by topic</h2><span id="topicPeriod" class="muted"></span></div>
+          <div class="legend" id="topicLegend"></div>
+          <div id="bars"></div>
+        </section>
+      </div>
+      <section class="panel explorer" id="explorer">
+        <div class="row tools">
+          <h2>Headlines <span class="badge" id="found"></span></h2>
+          <div class="filters">
+            <label class="search"><i data-icon="search"></i><input type="search" id="search" aria-label="Search headlines" placeholder="Search headlines"></label>
+            <label class="choice"><select id="sentiment" aria-label="Sentiment">
+              <option value="all">All sentiment</option><option value="positive">Positive</option><option value="neutral">Neutral</option>
+              <option value="negative">Negative</option><option value="unscored">Unscored</option>
+            </select><i data-icon="down"></i></label>
+            <button id="review" aria-pressed="false" title="Unscored or top score below 60%"><i data-icon="flag"></i>Review <span id="reviewCount"></span></button>
+          </div>
+        </div>
+        <div id="filterInfo" class="filter-info" hidden></div>
+        <div class="table-head table-row">
+          <button class="sort" id="sortDate">Date<i data-icon="sort"></i></button><span>Headline</span><span>Topic</span><span>Sentiment</span><button class="sort" id="sortScore">Score<i data-icon="sort"></i></button><span></span>
+        </div>
+        <div id="stories"></div>
+        <div class="row pager"><span id="pageInfo" aria-live="polite"></span><div class="actions"><button id="prev" aria-label="Previous page"><i data-icon="left"></i></button><span id="page"></span><button id="next" aria-label="Next page"><i data-icon="right"></i></button></div></div>
+      </section>
+      <p class="hint" id="coverage"></p>
+    </section>
+
+    <section id="lab" aria-labelledby="labTitle" hidden>
+      <div class="heading">
+        <div><h1 id="labTitle">Headline lab</h1><p class="subtitle">Analyze English business headlines and inspect the words behind each prediction.</p></div>
+        <span class="local"><i data-icon="lock"></i>Runs in your browser</span>
+      </div>
+      <div class="lab">
+        <section class="panel composer">
+          <div class="row"><h2><label for="input">Your headlines</label></h2><button class="link" id="example">Load examples</button></div>
+          <textarea id="input" maxlength="25000" spellcheck="false" placeholder="Paste one headline per line" aria-describedby="limits"></textarea>
+          <div class="row"><span class="muted" id="limits">Up to 100 lines · 500 characters each</span><button class="link" id="clearInput">Clear</button></div>
+          <p id="message" role="alert" hidden></p>
+          <button class="primary" id="analyze"><i data-icon="pulse"></i>Analyze headlines</button>
+        </section>
+        <section class="panel explanation" id="labDetail" aria-live="polite"></section>
+      </div>
+      <section class="panel batch">
+        <div class="row"><h2>Batch results <span id="batchCount" class="badge"></span></h2><button id="batchExport"><i data-icon="download"></i>Export CSV</button></div>
+        <div id="batchList"></div>
+      </section>
+      <p class="hint">Your input stays in this tab. Scores describe model preference and can be wrong, especially for sarcasm, ambiguous phrases and unfamiliar topics.</p>
+    </section>
+
+    <section id="report" aria-labelledby="reportTitle" hidden>
+      <div class="heading">
+        <div><h1 id="reportTitle">Model report</h1><p class="subtitle">Five grouped folds on human-labeled financial news sentences from Financial PhraseBank.</p></div>
+        <a href="https://github.com/PawarSnehil/news-sentiment-analysis/blob/main/train.py" class="button">Training code<i data-icon="arrow"></i></a>
+      </div>
+      <div class="report-grid">
+        <section class="panel comparison">
+          <h2>Classifier comparison</h2><p>Each sentence was evaluated once, using a model trained on the other four folds. Macro F1 gives each class equal weight.</p>
+          <div id="compareModels"></div>
+        </section>
+        <section class="panel matrix">
+          <h2>Confusion matrix</h2><p>Rows show the human label. Columns show the model prediction. Choose a cell to inspect the count.</p>
+          <div id="matrix"></div><p id="matrixNote" aria-live="polite"></p>
+        </section>
+        <section class="panel" id="perClass"></section>
+        <section class="panel limitations">
+          <h2>What these numbers mean</h2>
+          <p id="sample"></p>
+          <p>The dashboard covers a separate sample of 752 Wikinews headlines from 2008–2010. These headlines have no human sentiment labels here, so the evaluation cannot tell us their accuracy.</p>
+          <p>For example, a fall in costs can help a business. The same verb in a headline about sales can mean the opposite.</p>
+          <a href="https://github.com/PawarSnehil/news-sentiment-analysis#evaluation">Method and limitations <i data-icon="arrow"></i></a>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span>Tonewire <span class="sep">/</span> Headlines by Wikinews contributors · <a href="https://creativecommons.org/licenses/by/2.5/">CC BY 2.5</a></span><a href="https://github.com/PawarSnehil/news-sentiment-analysis/blob/main/SOURCES.md">Data sources &amp; licenses <i data-icon="arrow"></i></a></footer>
+  <dialog id="detail" aria-label="Headline details">
+    <div class="row"><h2>Headline details</h2><button id="close" aria-label="Close details"><i data-icon="close"></i></button></div>
+    <div class="explanation" id="detailBody"></div>
+  </dialog>
+</body>
+</html>
