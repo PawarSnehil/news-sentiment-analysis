@@ -13,8 +13,27 @@
   <script defer src="headlines.js"></script>
   <script defer src="engine.js"></script>
   <script defer src="dashboard.js"></script>
+  <style>
+    #startup { max-width:1100px; margin:0 auto; padding:20px; font:16px/1.5 system-ui,sans-serif; position:absolute; left:0; right:0; top:0; z-index:10 }
+    #startup h1 { font:700 26px/1.2 system-ui,sans-serif }
+    #startup p { margin:12px 0 }
+    #startup a { color:inherit; text-decoration:underline }
+    #startup img { display:block; width:100%; height:auto; border-radius:10px }
+    #startup ~ * { visibility:hidden }
+    @media (prefers-reduced-motion:no-preference) {
+      #startup { animation:show-preview 180ms ease-out 400ms backwards }
+      @keyframes show-preview { from { opacity:0 } to { opacity:1 } }
+    }
+  </style>
 </head>
 <body>
+  <div id="startup">
+    <h1>Financial news sentiment</h1>
+    <p>Review 752 headlines and see which predictions need a closer look.</p>
+    <p>Preview shown while the interactive demo loads. If it stays here, enable JavaScript or open the demo in a full browser.</p>
+    <p><a href="index.html">Reload demo</a> · <a href="preview.jpg">Full-size preview</a> · <a href="https://github.com/PawarSnehil/news-sentiment-analysis">GitHub</a></p>
+    <img src="preview.jpg" width="1360" height="950" loading="lazy" alt="Financial news sentiment example">
+  </div>
   <header>
     <div class="wrap mast">
       <a href="#overview" class="brand"><img src="logo.svg" alt="" width="37" height="37">Tonewire</a>

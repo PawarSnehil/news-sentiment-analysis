@@ -415,4 +415,9 @@ drawReport();
 refresh();
 route();
 window.addEventListener('hashchange',route);
-new ResizeObserver(()=>{if(!$('overview').hidden)drawTrend()}).observe($('plot'));
+const resizePlot = () => { if (!$('overview').hidden) drawTrend(); };
+if (window.ResizeObserver) new ResizeObserver(resizePlot).observe($('plot'));
+else window.addEventListener('resize',resizePlot);
+
+// Leave the static example visible when startup fails or scripts are blocked.
+document.getElementById('startup').remove();
